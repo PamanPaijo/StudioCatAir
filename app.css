@@ -1,0 +1,171 @@
+/*
+VOICE: a quiet, bright painter's desk — the paper is the star, tools sit around it like real objects.
+IDEA: the top of a watercolor artist's table: brush rack, ceramic palette with gold rim, taped sheet.
+PICTURE: the sheet of cold-press paper itself, filling the centre.
+COLOUR and TYPE: cool white table, ink #2b2a33, ultramarine selection, gold rim; Instrument Serif + Nunito Sans.
+LAYOUT: rack | sheet + lesson strip | palette column; stacks in portrait.
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f2ef,#1d1d22);--desk:light-dark(#fbfaf8,#26262d);--ink:light-dark(#2b2a33,#ecebf2);--mute:light-dark(#6d6b77,#a7a5b4);
+  --line:light-dark(#e2dfd8,#3a3a44);--card:light-dark(#ffffff,#2d2d35);--sel:#3346a8;--sel-soft:light-dark(#e6e9fb,#2f3560);
+  --gold:#c9a24a;--danger:#b3354a;--shadow:0 1px 2px #0000000f,0 6px 18px #0000000d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Nunito Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{height:56px;display:flex;align-items:center;gap:20px;padding:0 max(16px,env(safe-area-inset-left)) 0 16px;border-bottom:1px solid var(--line);background:var(--desk)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font:400 28px/1 "Instrument Serif",serif;margin:0;letter-spacing:.2px}
+.mark{width:26px;height:26px;border-radius:50% 46% 52% 44%;background:radial-gradient(circle at 35% 35%,#ffffffaa 0 12%,transparent 30%),conic-gradient(from 20deg,#3346a8,#d84d7a,#f2c230,#3c8f6e,#3346a8);filter:saturate(.85)}
+.modes{display:flex;background:var(--bg);border-radius:999px;padding:3px;border:1px solid var(--line)}
+.mode{border:0;background:none;padding:6px 16px;border-radius:999px;font-weight:600;color:var(--mute)}
+.mode[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.weather{margin-left:auto;display:flex;align-items:center;gap:4px}
+.weather .lbl{color:var(--mute);margin-right:4px;font-size:13px}
+.weather button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:13px}
+.weather button[aria-pressed=true]{background:var(--sel-soft);border-color:var(--sel);color:var(--sel);font-weight:700}
+
+.studio{height:calc(100% - 56px);display:grid;grid-template-columns:92px minmax(0,1fr) 300px}
+.rack{border-right:1px solid var(--line);background:var(--desk);overflow-y:auto;padding:8px 6px}
+#brushes{display:flex;flex-direction:column;gap:4px}
+.brush{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent;background:none;border-radius:12px;padding:6px 2px 5px;font-size:12px;font-weight:600;color:var(--mute);min-height:44px}
+.brush svg{width:64px;height:38px}
+.brush[aria-pressed=true]{background:var(--sel-soft);border-color:var(--sel);color:var(--sel)}
+
+.desk{display:flex;flex-direction:column;min-height:0;padding:14px 16px 12px;gap:10px}
+.sheet-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;touch-action:none}
+.sheet{transform-origin:50% 50%;will-change:transform}
+.viewctl{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:var(--shadow);z-index:3}
+.viewctl button{border:0;background:var(--bg);border-radius:999px;min-width:40px;height:36px;font-weight:700;font-size:16px}
+.viewctl #zoom-reset{font-size:13px;padding:0 12px}
+.viewctl span{min-width:52px;text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
+.sheet{position:relative;flex:none;background:#fbf8f2;box-shadow:0 2px 3px #0000001a,0 14px 30px #00000017;border-radius:2px}
+.sheet::before,.sheet::after{content:"";position:absolute;width:74px;height:22px;background:#efe6cfd9;top:-9px;transform:rotate(-4deg);left:24px;box-shadow:0 1px 1px #0000001a;pointer-events:none;z-index:1}
+.sheet::after{left:auto;right:24px;transform:rotate(5deg)}
+#paper{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair;border-radius:2px}
+.probe{position:absolute;pointer-events:none;transform:translate(14px,-130%);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.probe[data-s=basah]{color:#2a58b0}.probe[data-s=lembap]{color:#8a6a12}.probe[data-s=kering]{color:var(--mute)}
+.demo-badge{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#2b2a33e6;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;font-size:13px;display:flex;gap:10px;align-items:center;z-index:2}
+.demo-badge button{border:0;border-radius:999px;background:#fff;color:#2b2a33;padding:4px 10px;font-weight:700}
+
+.tip{font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+.tip b{font-weight:700}
+.tip[data-kind=warn]{border-color:#e3b23c;background:light-dark(#fff8e6,#3a3220)}
+.lesson{display:grid;grid-template-columns:176px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:var(--shadow)}
+.lesson[hidden]{display:none}
+.ref{border:0;padding:0;background:#fbf8f2;border-radius:4px;overflow:hidden;align-self:start;box-shadow:0 1px 3px #0002}
+.ref img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.lesson-head{display:flex;align-items:center;gap:10px}
+.lesson-head select{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-weight:700}
+.step-count{color:var(--mute);font-size:13px}
+.lesson h2{font:400 24px/1.1 "Instrument Serif",serif;margin:6px 0 2px}
+.lesson p{margin:0 0 8px;font-size:14px;max-width:78ch}
+.lesson-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lesson-actions button,.tool-btn,.ghost{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 12px;min-height:40px;font-weight:600}
+.lesson-actions .accent{background:var(--sel);border-color:var(--sel);color:#fff}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.check input{width:18px;height:18px;accent-color:var(--sel)}
+
+.side{border-left:1px solid var(--line);background:var(--desk);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.tray{border-radius:22px 26px 20px 24px;background:light-dark(#fff,#f3f1ec);border:3px solid var(--gold);padding:10px 10px 12px;box-shadow:inset 0 2px 8px #0000000d,var(--shadow);color:#2b2a33}
+.tray-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tray-head h3{font:400 22px/1 "Instrument Serif",serif;margin:0}
+.tray .check{color:#555}
+.pans{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px}
+.pan{aspect-ratio:1;border-radius:8px;border:2px solid #d9d6cf;padding:0;position:relative;background:#e9e7e2;overflow:hidden}
+.pan span{position:absolute;inset:3px;border-radius:5px;background:var(--c);box-shadow:inset 0 -6px 10px #00000030,inset 0 3px 6px #ffffff55}
+.pan span::after{content:"";position:absolute;left:18%;top:14%;width:32%;height:22%;border-radius:50%;background:#ffffff70;filter:blur(1px)}
+.pan[aria-pressed=true]{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
+.pan b{position:absolute;right:2px;bottom:1px;font-size:10px;color:#fff;background:#0007;border-radius:6px;padding:0 4px}
+.mixbox{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.swatch{width:58px;height:58px;border-radius:50% 44% 52% 47%;position:relative;overflow:hidden;background:#fbf8f2;box-shadow:inset 0 0 0 1px #0001}
+.swatch span{position:absolute;inset:0;background:linear-gradient(135deg,var(--mass,#fbf8f2) 0 48%,var(--tint,#fbf8f2) 52%)}
+.mixname{font-weight:700;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.chip{font-size:11px;border-radius:999px;padding:1px 8px;background:var(--bg);border:1px solid var(--line)}
+.ghost{min-height:36px;padding:4px 10px}
+.slider .sl-head{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.slider .sl-head b{color:var(--ink)}
+.slider input{width:100%;accent-color:var(--sel);height:30px}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:-4px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tools #dryer{grid-column:span 2}
+.tool-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.tool-btn small{font-weight:400;color:var(--mute);font-size:11px}
+.tool-btn.on{background:#f6d77d;border-color:#d9ae37}
+.tool-btn.danger{color:var(--danger)}
+.tool-btn.confirm{background:var(--danger);color:#fff;border-color:var(--danger)}
+.tool-btn:disabled{opacity:.45}
+
+dialog{border:0;border-radius:12px;padding:10px;max-width:min(94vw,1200px);background:var(--card);color:var(--ink)}
+dialog img{display:block;width:100%;height:auto;border-radius:4px}
+dialog form{text-align:right;margin-top:8px}
+dialog button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 14px;font-weight:600}
+dialog::backdrop{background:#0008}
+.fail{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);padding:24px}
+.fail[hidden]{display:none}
+
+@media (max-width:1100px){.studio{grid-template-columns:84px minmax(0,1fr) 260px}.lesson{grid-template-columns:130px minmax(0,1fr)}}
+@media (max-width:860px),(orientation:portrait){
+  body{overflow:auto}
+  .studio{height:auto;display:flex;flex-direction:column}
+  .rack{border:0;border-bottom:1px solid var(--line);overflow-x:auto;padding:6px}
+  #brushes{flex-direction:row}
+  .brush{min-width:72px}
+  .desk{display:contents}
+  .rack{order:1}.sheet-wrap{order:2;padding:10px 10px 0}.tip{order:3;margin:0 10px}.side{order:4}.lesson{order:5;margin:0 10px 16px}
+  .sheet-wrap{flex:none}
+  .side{border:0;overflow:visible;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+  .tray{grid-row:span 4}
+  .lesson{grid-template-columns:1fr}
+  .ref{max-width:260px}
+  .weather .lbl{display:none}
+  .top{gap:10px}.brand h1{font-size:22px}
+}
+@media (max-width:560px){.side{display:flex}.modes .mode{padding:6px 10px}.weather{display:none}}
+.demo-badge[hidden],.probe[hidden]{display:none}
+
+.saves{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.saves .save-main{grid-column:span 2;background:var(--sel);border-color:var(--sel);color:#fff}
+.saves .save-main small{color:#dfe3ff}
+.panel-dialog{width:min(92vw,440px)}
+.panel-dialog.wide{width:min(94vw,980px)}
+.panel-dialog h3{font:400 26px/1.1 "Instrument Serif",serif;margin:2px 0 10px}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.field input{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.muted{color:var(--mute);font-size:13px;margin:8px 0}
+.dlg-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dlg-actions button,.dlg-head button,.card-actions button{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 14px;min-height:40px;font-weight:600}
+.dlg-actions .accent{background:var(--sel);border-color:var(--sel);color:#fff}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;max-height:70vh;overflow:auto;padding:2px}
+.card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#fbf8f2}
+.card .meta{padding:8px 10px 0}
+.card .meta b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .meta span{font-size:12px;color:var(--mute)}
+.card-actions{display:flex;gap:6px;padding:8px 10px 10px}
+.card-actions button{flex:1;padding:6px 8px;min-height:38px}
+.card-actions .del.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
+.empty{color:var(--mute);padding:30px 10px;text-align:center;grid-column:1/-1}
+#image-out{display:block;width:100%;height:auto;border-radius:4px;margin-top:8px}
+
+.pan.white span{box-shadow:inset 0 -6px 10px #0000001a,inset 0 3px 6px #ffffffaa,inset 0 0 0 1px #0000001a}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 3px}
+.chip button{border:0;background:var(--card);border-radius:50%;width:22px;height:22px;line-height:1;font-weight:700;padding:0}
+.wells-box{background:light-dark(#fff,#f3f1ec);color:#2b2a33;border:3px solid var(--gold);border-radius:26px 20px 24px 22px;padding:10px;box-shadow:inset 0 2px 8px #0000000d,var(--shadow)}
+.wells-box .tray-head h3{font:400 22px/1 "Instrument Serif",serif;margin:0}
+.wells-box .ghost{background:#f3f2ef;color:#2b2a33;border:1px solid #ddd8ce;border-radius:999px;padding:4px 12px;min-height:34px;font-weight:700}
+.wells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.well{border:1px solid transparent;background:none;border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;color:#2b2a33}
+.well .dish{width:44px;height:44px;border-radius:50%;background:#f4f2ee;box-shadow:inset 0 3px 6px #0000002a,0 1px 0 #fff;position:relative;overflow:hidden}
+.well:not(.empty) .dish::after{content:"";position:absolute;inset:7px 6px 6px 7px;border-radius:46% 54% 50% 48%;background:radial-gradient(circle at 40% 40%,var(--t) 0 35%,var(--m) 80%);box-shadow:inset 0 2px 3px #ffffff66}
+.well small{font-size:10.5px;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.well.empty small{color:#9a978f}
+.well[aria-pressed=true]{border-color:var(--sel);background:#e6e9fb}
+.wells-box .muted{color:#6d6b77;font-size:12px;margin:6px 0 0}
+.linkish{border:0;background:none;color:var(--sel);text-decoration:underline;padding:0;font-size:12px}

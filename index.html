@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio Cat Air</title>
+<meta name="claude:search" content="Aplikasi melukis cat air (watercolor) untuk tablet dengan simulasi air dan pigmen sungguhan: basah di basah, basah di kering, bloom, glazing, kuas kering dan masking. Pilih kuas bulat, pipih, mop, liner, kuas kering, percik, kuas air dan spons, campur pigmen di palet, atur kekentalan teh sampai mentega. Ada pelajaran langkah demi langkah dengan lukisan referensi. Watercolor painting app, digital watercolor studio, painting tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f7f2e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cat Air">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark"></span><h1>Studio Cat Air</h1></div>
+  <div class="modes" role="tablist">
+    <button class="mode" id="mode-lesson" role="tab" aria-selected="true">Pelajaran</button>
+    <button class="mode" id="mode-free" role="tab" aria-selected="false">Kanvas bebas</button>
+  </div>
+  <div class="weather" role="radiogroup" aria-label="Cuaca">
+    <span class="lbl">Cuaca</span>
+    <button data-weather="kemarau">Kemarau</button><button data-weather="lembap" aria-pressed="true">Lembap</button><button data-weather="hujan">Hujan</button>
+  </div>
+</header>
+
+<main class="studio">
+  <aside class="rack" aria-label="Kuas">
+    <div id="brushes"></div>
+  </aside>
+
+  <section class="desk">
+    <div class="sheet-wrap" id="sheet-wrap">
+      <div class="sheet" id="sheet">
+        <canvas id="paper" aria-label="Kertas cat air"></canvas>
+        <div class="probe" id="probe" hidden></div>
+        <div class="demo-badge" id="demo-badge" hidden>Demo · <span id="demo-progress">mulai</span> <button id="demo-speed" title="Kecepatan demo">1×</button><button id="demo-stop">Hentikan</button></div>
+      </div>
+      <div class="viewctl" aria-label="Tampilan kertas">
+        <button id="zoom-out" aria-label="Perkecil">−</button><span id="zoom-label">100%</span><button id="zoom-in" aria-label="Perbesar">+</button><button id="zoom-reset" title="Kembalikan tampilan">Pas</button>
+      </div>
+    </div>
+    <div class="tip" id="tip"><b>Mulai melukis.</b> Pilih kuas di kiri, warna di palet, lalu sapukan di kertas. Perhatikan kilap kertas: <em>basah</em>, <em>lembap</em>, atau <em>kering</em>.</div>
+    <section class="lesson" id="lesson">
+      <button class="ref" id="ref-btn" aria-label="Perbesar lukisan referensi"><img id="ref-img" alt="Lukisan referensi"></button>
+      <div class="lesson-body">
+        <div class="lesson-head">
+          <select id="lesson-pick" aria-label="Pilih pelajaran"></select>
+          <span class="step-count" id="step-count"></span>
+        </div>
+        <h2 id="step-title"></h2>
+        <p id="step-text"></p>
+        <div class="lesson-actions">
+          <button id="step-prev">‹ Sebelumnya</button>
+          <button id="step-use" class="accent">Pakai kuas langkah ini</button>
+          <button id="step-next">Berikutnya ›</button>
+          <label class="check"><input type="checkbox" id="sketch-toggle" checked> Sketsa pensil</label>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <aside class="side">
+    <div class="tray">
+      <div class="tray-head"><h3>Palet</h3><label class="check"><input type="checkbox" id="mix-mode"> Campur di kuas</label></div>
+      <div class="pans" id="pans"></div>
+    </div>
+    <div class="mixbox">
+      <div class="swatch" id="swatch"><span></span></div>
+      <div class="mixinfo"><div class="mixname" id="mixname"></div><div class="chips" id="chips"></div></div>
+      <button class="ghost" id="mix-clear" title="Kosongkan campuran">✕</button>
+    </div>
+    <div class="wells-box">
+      <div class="tray-head"><h3>Palet campuran</h3><button id="well-save" class="ghost">+ Simpan</button></div>
+      <div class="wells" id="wells"></div>
+      <p class="muted">Ketuk sumur untuk memakai campurannya. Tahan untuk mengosongkan. <button id="wells-reset" class="linkish">Kembalikan warna awal</button></p>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Kekentalan</span><b id="water-name"></b></div>
+      <input type="range" id="water" min="0.15" max="1" step="0.01" value="0.65" aria-label="Kekentalan cat">
+      <div class="ticks"><span>Mentega</span><span>Krim</span><span>Susu</span><span>Teh</span></div>
+    </div>
+    <div class="slider">
+      <div class="sl-head"><span>Ukuran kuas</span><b id="size-name"></b></div>
+      <input type="range" id="size" min="2" max="160" step="1" value="40" aria-label="Ukuran kuas">
+    </div>
+    <div class="tools">
+      <button id="dryer" class="tool-btn" title="Tahan untuk mengeringkan">Pengering<small>tahan</small></button>
+      <button id="undo" class="tool-btn">↶ Batalkan</button>
+      <button id="redo" class="tool-btn">↷ Ulangi</button>
+      <button id="unmask" class="tool-btn">Lepas masking</button>
+      <button id="clear" class="tool-btn danger">Kertas baru</button>
+    </div>
+    <div class="saves">
+      <button id="save-open" class="tool-btn save-main">Simpan karya<small id="save-where">progres bisa dilanjutkan</small></button>
+      <button id="gallery-open" class="tool-btn">Galeri karya</button>
+      <button id="export-img" class="tool-btn">Simpan gambar<small>ke galeri perangkat</small></button>
+    </div>
+  </aside>
+</main>
+
+<dialog id="save-dialog" class="panel-dialog">
+  <h3>Simpan karya</h3>
+  <label class="field">Judul <input id="save-title" maxlength="60" autocomplete="off"></label>
+  <p class="muted" id="save-note"></p>
+  <div class="dlg-actions"><button id="save-cancel">Batal</button><button id="save-update" hidden>Perbarui karya ini</button><button id="save-new" class="accent">Simpan</button></div>
+</dialog>
+<dialog id="gallery-dialog" class="panel-dialog wide">
+  <div class="dlg-head"><h3>Galeri karya</h3><button id="gallery-close">Tutup</button></div>
+  <p class="muted" id="gallery-note"></p>
+  <div class="gallery" id="gallery-list"></div>
+</dialog>
+<dialog id="image-dialog" class="panel-dialog wide">
+  <div class="dlg-head"><h3>Gambar siap disimpan</h3><button id="image-close">Tutup</button></div>
+  <p class="muted">Tekan lama gambar di bawah, lalu pilih <b>Simpan gambar</b> / <b>Download image</b> agar masuk ke galeri perangkat.</p>
+  <img id="image-out" alt="Lukisan siap disimpan">
+</dialog>
+<dialog id="ref-dialog"><img id="ref-big" alt="Lukisan referensi besar"><form method="dialog"><button>Tutup</button></form></dialog>
+<div class="fail" id="fail" hidden><h2>Perangkat ini belum mendukung simulasi</h2><p>Studio Cat Air memerlukan WebGL2 dengan tekstur float. Coba buka di Chrome versi terbaru.</p></div>
+
+<script src="palette.js"></script>
+<script src="wc-engine.js"></script>
+<script src="references.js"></script>
+<script src="lessons.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
